@@ -1,0 +1,285 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:MobileMotionTracker.ViewModels"
+             xmlns:converters="clr-namespace:MobileMotionTracker.Converters"
+             x:Class="MobileMotionTracker.Views.MainPage"
+             x:DataType="vm:MainViewModel"
+             Title="Mobile Motion Tracker"
+             Shell.NavBarIsVisible="False"
+             BackgroundColor="{AppThemeBinding Light=#EEF1F8, Dark=#12131A}">
+
+    <ContentPage.Resources>
+        <ResourceDictionary>
+            <converters:MotionStateColorConverter x:Key="MotionStateColorConverter" />
+
+            <Style x:Key="CardBorderStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#FFFFFF, Dark=#1E202B}" />
+                <Setter Property="Stroke" Value="{AppThemeBinding Light=#DCE1EE, Dark=#2F3346}" />
+                <Setter Property="StrokeThickness" Value="1" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+                <Setter Property="Padding" Value="16" />
+            </Style>
+
+            <Style x:Key="SectionTitleStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="18" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#1A1D29, Dark=#F3F4F6}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="FieldLabelStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#4B5563, Dark=#9CA3AF}" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+
+            <Style x:Key="ValueBadgeStyle" TargetType="Border">
+                <Setter Property="BackgroundColor" Value="{AppThemeBinding Light=#F3F5FA, Dark=#272A38}" />
+                <Setter Property="StrokeThickness" Value="0" />
+                <Setter Property="StrokeShape" Value="RoundRectangle 8" />
+                <Setter Property="Padding" Value="10,6" />
+            </Style>
+
+            <Style x:Key="ValueTextStyle" TargetType="Label">
+                <Setter Property="FontSize" Value="14" />
+                <Setter Property="FontAttributes" Value="Bold" />
+                <Setter Property="TextColor" Value="{AppThemeBinding Light=#111827, Dark=#F9FAFB}" />
+                <Setter Property="HorizontalTextAlignment" Value="Center" />
+                <Setter Property="VerticalOptions" Value="Center" />
+            </Style>
+        </ResourceDictionary>
+    </ContentPage.Resources>
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,20,16,24" Spacing="16">
+
+            <!-- Fejléc -->
+            <Border BackgroundColor="{AppThemeBinding Light=#4338CA, Dark=#312E81}"
+                    StrokeThickness="0"
+                    StrokeShape="RoundRectangle 16"
+                    Padding="18,16">
+                <VerticalStackLayout Spacing="4">
+                    <Label Text="Mobile Motion Tracker"
+                           FontSize="22"
+                           FontAttributes="Bold"
+                           TextColor="White"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Mobil mozgás- és helyzetfigyelő alkalmazás"
+                           FontSize="13"
+                           TextColor="#E0E7FF"
+                           HorizontalTextAlignment="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Helymeghatározás szekció -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Helymeghatározás" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="10">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Text="Szélesség:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <Label Text="{Binding LatitudeText, Mode=OneWay}"
+                                   Style="{StaticResource ValueTextStyle}" />
+                        </Border>
+
+                        <Label Grid.Row="1" Grid.Column="0"
+                               Text="Hosszúság:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <Label Text="{Binding LongitudeText, Mode=OneWay}"
+                                   Style="{StaticResource ValueTextStyle}" />
+                        </Border>
+                    </Grid>
+
+                    <Button Text="Helyzet lekérdezése"
+                            Clicked="OnGetLocationClicked"
+                            IsEnabled="{Binding IsLocationNotBusy, Mode=OneWay}"
+                            BackgroundColor="#4338CA"
+                            TextColor="White"
+                            FontAttributes="Bold"
+                            CornerRadius="10"
+                            HeightRequest="46" />
+
+                    <Border BackgroundColor="{AppThemeBinding Light=#F3F5FA, Dark=#272A38}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 10"
+                            Padding="12,8">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                            <Label Grid.Column="0"
+                                   Text="Állapot:"
+                                   FontSize="13"
+                                   FontAttributes="Bold"
+                                   TextColor="{AppThemeBinding Light=#374151, Dark=#D1D5DB}"
+                                   VerticalOptions="Center" />
+                            <Label Grid.Column="1"
+                                   Text="{Binding LocationStatus, Mode=OneWay}"
+                                   FontSize="13"
+                                   TextColor="{AppThemeBinding Light=#1F2937, Dark=#F3F4F6}"
+                                   VerticalOptions="Center"
+                                   LineBreakMode="WordWrap" />
+                        </Grid>
+                    </Border>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Gyorsulásmérő szekció -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Gyorsulásmérő" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Mérés bekapcsolva"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsAccelerometerEnabled, Mode=TwoWay}"
+                                OnColor="#4338CA"
+                                VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="{Binding AccelerometerStatus, Mode=OneWay}"
+                           IsVisible="{Binding HasAccelerometerStatus, Mode=OneWay}"
+                           FontSize="13"
+                           TextColor="#DC2626"
+                           LineBreakMode="WordWrap" />
+
+                    <Grid ColumnDefinitions="Auto,*"
+                          RowDefinitions="Auto,Auto,Auto"
+                          ColumnSpacing="12"
+                          RowSpacing="8">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Text="X tengely:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <Label Text="{Binding AccelXText, Mode=OneWay}"
+                                   Style="{StaticResource ValueTextStyle}" />
+                        </Border>
+
+                        <Label Grid.Row="1" Grid.Column="0"
+                               Text="Y tengely:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <Label Text="{Binding AccelYText, Mode=OneWay}"
+                                   Style="{StaticResource ValueTextStyle}" />
+                        </Border>
+
+                        <Label Grid.Row="2" Grid.Column="0"
+                               Text="Z tengely:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="2" Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <Label Text="{Binding AccelZText, Mode=OneWay}"
+                                   Style="{StaticResource ValueTextStyle}" />
+                        </Border>
+                    </Grid>
+
+                    <BoxView HeightRequest="1"
+                             Color="{AppThemeBinding Light=#E5E7EB, Dark=#2F3346}" />
+
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <Label Grid.Row="0" Grid.Column="0"
+                               Text="Gyorsulás nagysága:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Label Grid.Row="0" Grid.Column="1"
+                               Text="{Binding AccelerationMagnitudeText, Mode=OneWay}"
+                               FontSize="15"
+                               FontAttributes="Bold"
+                               TextColor="{AppThemeBinding Light=#111827, Dark=#F9FAFB}"
+                               VerticalOptions="Center" />
+
+                        <Label Grid.Row="1" Grid.Column="0"
+                               Text="Mozgás állapota:"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Border Grid.Row="1" Grid.Column="1"
+                                BackgroundColor="{AppThemeBinding Light=#F3F5FA, Dark=#272A38}"
+                                StrokeThickness="0"
+                                StrokeShape="RoundRectangle 8"
+                                Padding="10,4">
+                            <Label Text="{Binding MotionState, Mode=OneWay}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="{Binding MotionState, Mode=OneWay, Converter={StaticResource MotionStateColorConverter}}"
+                                   VerticalOptions="Center" />
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Iránytű szekció -->
+            <Border Style="{StaticResource CardBorderStyle}">
+                <VerticalStackLayout Spacing="12">
+                    <Label Text="Iránytű" Style="{StaticResource SectionTitleStyle}" />
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                        <Label Grid.Column="0"
+                               Text="Mérés bekapcsolva"
+                               Style="{StaticResource FieldLabelStyle}" />
+                        <Switch Grid.Column="1"
+                                IsToggled="{Binding IsCompassEnabled, Mode=TwoWay}"
+                                OnColor="#4338CA"
+                                VerticalOptions="Center" />
+                    </Grid>
+
+                    <Label Text="{Binding CompassStatus, Mode=OneWay}"
+                           IsVisible="{Binding HasCompassStatus, Mode=OneWay}"
+                           FontSize="13"
+                           TextColor="#DC2626"
+                           LineBreakMode="WordWrap" />
+                    
+                    <Border WidthRequest="116"
+                            HeightRequest="116"
+                            HorizontalOptions="Center"
+                            StrokeShape="RoundRectangle 58"
+                            Stroke="{AppThemeBinding Light=#CBD5E1, Dark=#475569}"
+                            StrokeThickness="2"
+                            BackgroundColor="{AppThemeBinding Light=#F8FAFC, Dark=#272A38}"
+                            Padding="8">
+                        <Grid RowDefinitions="Auto,*,Auto"
+                              ColumnDefinitions="Auto,*,Auto">
+                            <Label Grid.Row="0" Grid.Column="1" Text="É" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" TextColor="#4338CA" />
+                            <Label Grid.Row="1" Grid.Column="0" Text="Ny" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                            <Label Grid.Row="1" Grid.Column="2" Text="K" FontSize="12" FontAttributes="Bold" VerticalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+                            <Label Grid.Row="2" Grid.Column="1" Text="D" FontSize="12" FontAttributes="Bold" HorizontalOptions="Center" TextColor="{AppThemeBinding Light=#475569, Dark=#94A3B8}" />
+
+                            <Grid Grid.Row="1" Grid.Column="1"
+                                  WidthRequest="44"
+                                  HeightRequest="44"
+                                  HorizontalOptions="Center"
+                                  VerticalOptions="Center"
+                                  Rotation="{Binding CompassHeadingDegrees, Mode=OneWay}">
+                                <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center" Spacing="0">
+                                    <BoxView WidthRequest="4" HeightRequest="16" Color="#DC2626" CornerRadius="2" />
+                                    <BoxView WidthRequest="4" HeightRequest="14" Color="{AppThemeBinding Light=#64748B, Dark=#94A3B8}" CornerRadius="2" />
+                                </VerticalStackLayout>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+                        <Border Grid.Column="0" Style="{StaticResource ValueBadgeStyle}">
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
+                                <Label Text="Irány:" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{Binding CompassHeadingText, Mode=OneWay}" Style="{StaticResource ValueTextStyle}" />
+                            </HorizontalStackLayout>
+                        </Border>
+
+                        <Border Grid.Column="1" Style="{StaticResource ValueBadgeStyle}">
+                            <HorizontalStackLayout HorizontalOptions="Center" Spacing="6">
+                                <Label Text="Égtáj:" Style="{StaticResource FieldLabelStyle}" />
+                                <Label Text="{Binding CompassDirectionText, Mode=OneWay}" Style="{StaticResource ValueTextStyle}" />
+                            </HorizontalStackLayout>
+                        </Border>
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+        
+    </ScrollView>
+</ContentPage>
