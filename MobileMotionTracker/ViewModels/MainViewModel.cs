@@ -13,14 +13,12 @@ public class MainViewModel : INotifyPropertyChanged
     private const string Placeholder = "–";
 
     private MotionData _currentMotionData = new();
-
-    // Helymeghatározás mezők
+    
     private string _latitudeText = Placeholder;
     private string _longitudeText = Placeholder;
     private string _locationStatus = "Még nincs lekérdezés";
     private bool _isLocationBusy;
-
-    // Gyorsulásmérő mezők
+    
     private bool _isAccelerometerEnabled;
     private string _accelXText = Placeholder;
     private string _accelYText = Placeholder;
@@ -28,8 +26,7 @@ public class MainViewModel : INotifyPropertyChanged
     private string _accelerationMagnitudeText = $"{Placeholder} g";
     private string _motionState = Placeholder;
     private string _accelerometerStatus = string.Empty;
-
-    // Iránytű mezők
+    
     private bool _isCompassEnabled;
     private string _compassHeadingText = $"{Placeholder} °";
     private string _compassDirectionText = Placeholder;
